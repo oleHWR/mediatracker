@@ -1,0 +1,205 @@
+@import './base.css';
+
+html, body, #app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #1a1a1a;
+  font-family: Arial, sans-serif;
+}
+
+@media (hover: hover) {
+  a:hover {
+    background-color: hsla(160, 100%, 37%, 0.2);
+  }
+}
+
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100vh;
+  margin: 0;
+  padding-left: 2rem;
+  padding-right: 2rem;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+.login-box {
+  border: 1px solid #E3B965;
+  padding: 2rem;
+  border-radius: 8px;
+  width: 300px;
+}
+.header-container {
+  text-align: center;
+  margin-bottom: 2rem;
+  color: #ccc;
+}
+.login-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.input-group {
+  margin-bottom: 1rem;
+  text-align: left;
+}
+.input-group label {
+  display: block;
+  margin-bottom: 0.3rem;
+  text-align: left;
+}
+.input-group input {
+  width: 100%;
+  padding: 0.5rem;
+  box-sizing: border-box;
+  text-align: left;
+}
+button {
+  width: 100%;
+  padding: 0.7rem;
+  background-color: #608162;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.error {
+  color: red;
+  margin-top: 1rem;
+  font-weight: bold;
+  text-align: left;
+}
+.success {
+  color: #E3B965;
+  margin-top: 1rem;
+  font-weight: bold;
+  text-align: left;
+}
+.link-box {
+  margin-top: 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.link-box a {
+  color: #E3B965;
+  text-decoration: none;
+  font-weight: bold;
+}
+.link-box a:hover {
+  text-decoration: underline;
+}
+
+.register-box {
+  border: 1px solid #E3B965;
+  padding: 2rem;
+  border-radius: 8px;
+  width: 300px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.footer-container {
+    text-align: center;
+    padding: 1rem;
+    background-color: #0D2338;
+    color: #E3B965;
+}
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  width: 100%;
+  background-color: #0D2338;
+  padding: 1rem 2rem;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.top-icon {
+  width: 40px;
+  height: 40px;
+  vertical-align: center;
+}
+
+.animated-title {
+  background: linear-gradient(270deg, #916934, #E3B965, #21655F, #608162);
+
+  background-size: 400% 400%;
+
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  animation: gradientAnimation 5s ease infinite;
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+@keyframes gradientAnimation {
+  0% {
+    background-position: 0 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+.logout-button {
+  width: auto;
+  margin-left: 15px;
+  padding: 0.6rem 1rem;
+  background-color: transparent;
+  border: 1px solid #E3B965;
+  border-radius: 6px;
+  color: #E3B965;
+  font-weight: bold;
+}
+
+.logout-button:hover {
+  background-color: #E3B965;
+  color: #0D2338;
+}
+
+.tab-navigation {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  border-bottom: 1px solid #333;
+  background-color: #1a1a1a;
+}
+
+.tab-link {
+  color: #888;
+  font-size: 1.1rem;
+  font-weight: bold;
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+}
+
+.tab-link:hover {
+  color: white;
+}
+
+.tab-link.router-link-active {
+  color: #608162;
+  border-bottom: 2px solid #608162;
+}
+
+.site-content {
+  min-height: 60vh;
+  padding: 2rem;
+  color: white;
+  background-color: #1a1a1a;
+}
+
+.welcome-message {
+  margin-left: auto;
+  color: #E3B965;
+  font-weight: bold;
+}
