@@ -106,15 +106,16 @@ mediatracker/
 ├── backend/                # Python / Flask API & Datenbank-Logik
 │   ├── app.py              # Hauptanwendung & API-Routen
 │   └── instance/           # Enthält die generierte SQLite-Datenbank
-├── src/                    # Vue 3 Frontend Quellcode
-│   ├── assets/             # stylesheets und icon-bild
-│   ├── components/         # Wiederverwendbare UI-Komponenten (z. B. Header)
-│   ├── router/             # Vue Router Konfiguration & Navigation Guards
-│   ├── sites/              # Einzelne Ansichten / Unterseiten (Login, Watchlist, All, etc.)
-│   ├── App.vue             # Haupt-Layout & globale Navigation
-│   └── main.ts             # Einstiegspunkt der Vue-App
+├── frontend/               # html, css, vue
+│   ├── src/                # Vue 3 Frontend Quellcode
+│   |   ├── public/         # icon als ico
+│   |   ├── assets/         # stylesheets und icon-bild
+│   |   ├── components/     # Wiederverwendbare UI-Komponenten (z. B. Header)
+│   |   ├── router/         # Vue Router Konfiguration & Navigation Guards
+│   |   ├── sites/          # Einzelne Ansichten / Unterseiten (Login, Watchlist, All, etc.)
+│   |   ├── App.vue         # Haupt-Layout & globale Navigation
+│   |   └── main.ts         # Einstiegspunkt der Vue-App
 ├── .gitignore              # Schließt venv, node_modules & Datenbanken aus
-├── package.json            # Frontend-Abhängigkeiten & Skripte
 └── README.md               # Projektdokumentation & Startanleitung
 
 ```
