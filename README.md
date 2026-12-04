@@ -85,7 +85,7 @@ cd mediatracker
 1. **Abhängigkeiten installieren:**
 
    ```
-   cd mediatracker/frontend/frontend
+   cd mediatracker/frontend
    npm install
    
    ```
