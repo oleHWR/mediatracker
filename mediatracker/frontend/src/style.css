@@ -1,0 +1,99 @@
+body {
+  margin: 0;
+  font: 16px/1.5 Arial, sans-serif;
+  color: #141414;
+  background: white;
+}
+
+header {
+  background: #245fa7;
+  color: white;
+  padding: 18px;
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+main {
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.account {
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+h2 {
+  margin: 0 0 20px;
+}
+
+form {
+  display: grid;
+  gap: 18px;
+}
+
+input, button {
+  font: inherit;
+  padding: 9px 14px;
+  border-radius: 4px;
+}
+
+input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 5px;
+  border: 1px solid #939ba6;
+}
+
+button {
+  background: #245fa7;
+  color: white;
+  border: 0;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #194a85;
+}
+
+a {
+  color: #19569d;
+}
+
+[role="alert"] {
+  margin: 0;
+  color: #ad1919;
+}
+
+.user, nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.user {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.user button {
+  white-space: nowrap;
+}
+
+nav {
+  margin-top: 24px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ccc;
+}
+
+.router-link-active {
+  color: black;
+  font-weight: bold;
+  text-decoration: none;
+}

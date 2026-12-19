@@ -1,14 +1,11 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request
 from flask_sqlalchemy import SQLAlchemy
-from flask_cors import CORS
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
-CORS(app)
-
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///users.db'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///users.db"
 db = SQLAlchemy(app)
+
 
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -16,65 +13,46 @@ class User(db.Model):
     username = db.Column(db.String(80), unique=True, nullable=False)
     password_hash = db.Column(db.String(200), nullable=False)
 
-#creates the database and adds an admin user if it doesn't exist
+
 with app.app_context():
     db.create_all()
-    if not User.query.filter_by(username='admin').first():
-        hashed_pw = generate_password_hash('1234')
-        admin_user = User(email='admin@example.com', username='admin', password_hash=hashed_pw)
-        db.session.add(admin_user)
-        db.session.commit()
 
-@app.route('/api/login', methods=['POST'])
+
+@app.post("/api/login")
 def login():
-#coordinates login requests, checks credentials, and returns a success or failure response
     data = request.get_json()
-    email = data.get('email')
-    username = data.get('username')
-    password = data.get('password')
+    name = (data.get("email") or data.get("username") or "").strip()
+    password = data.get("password") or ""
 
-    user = None
-    if email:
-        user = User.query.filter_by(email=email).first()
-    elif username:
-        user = User.query.filter_by(username=username).first()
+    user = User.query.filter_by(email=name).first()
+    if not user:
+        user = User.query.filter_by(username=name).first()
 
-    if user and check_password_hash(user.password_hash, password):
-        return jsonify({
-            "success": True, 
-            "message": f"Willkommen zurück, {user.username}!",
-            "username": user.username
-        }), 200
-    else:
-        return jsonify({
-            "success": False, 
-            "message": "Falscher Benutzername oder falsches Passwort."
-        }), 401
+    if not user or not check_password_hash(user.password_hash, password):
+        return {"success": False, "message": "Incorrect username, email or password."}, 401
 
-@app.route('/api/register', methods=['POST'])
+    return {"success": True, "username": user.username}
+
+
+@app.post("/api/register")
 def register():
-#coordinates registration requests, checks for existing users, hashes the password, and creates a new user in the database
     data = request.get_json()
-    email = data.get('email')
-    username = data.get('username')
-    password = data.get('password')
+    username = (data.get("username") or "").strip()
+    email = (data.get("email") or "").strip()
+    password = data.get("password")
 
-    if not email or not username or not password:
-        return jsonify({"success": False, "message": "E-Mail, Benutzername und Passwort sind erforderlich."}), 400
-
+    if not username or not email or not password:
+        return {"success": False, "message": "Please fill in all fields."}, 400
     if User.query.filter_by(username=username).first():
-        return jsonify({"success": False, "message": "Benutzername ist bereits vergeben."}), 400
-
+        return {"success": False, "message": "Username already taken."}, 400
     if User.query.filter_by(email=email).first():
-        return jsonify({"success": False, "message": "E-Mail ist bereits vergeben."}), 400
+        return {"success": False, "message": "Email already registered."}, 400
 
-    hashed_pw = generate_password_hash(password)
-    new_user = User(email=email, username=username, password_hash=hashed_pw)
-
-    db.session.add(new_user)
+    user = User(username=username, email=email, password_hash=generate_password_hash(password))
+    db.session.add(user)
     db.session.commit()
+    return {"success": True, "message": "Account created."}, 201
 
-    return jsonify({"success": True, "message": "Registrierung erfolgreich!"}), 201
 
-if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+if __name__ == "__main__":
+    app.run()

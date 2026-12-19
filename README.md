@@ -1,121 +1,50 @@
-## Installation & Einrichtung
+# MediaTracker
 
-Da es sich um eine Full-Stack-Anwendung handelt, müssen **Backend** und **Frontend** separat eingerichtet und in zwei getrennten Terminal-Fenstern gestartet werden.
+Vue 3 zeigt die Seiten an. Flask speichert die Benutzerkonten in SQLite.
+Registrierung, Anmeldung und Abmeldung funktionieren. Die zwei Ansichten
+„Currently watching“ und „All“ sind noch leer. Filme und Serien lassen sich
+noch nicht speichern.
 
-### 1. Repository klonen
+## Lokal starten
 
-Lade den Quellcode von GitHub herunter und wechsle in das Projektverzeichnis:
+Du brauchst Python und Node.js (z. B. Node 24). Öffne zwei Terminals im
+Ordner dieser README.
 
+### 1. Backend
+
+```powershell
+cd mediatracker/backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py
 ```
-git clone https://github.com/oleHWR/mediatracker.git
-cd mediatracker
 
+Unter macOS und Linux verwendest du `python3` und `.venv/bin/python`.
+Flask legt beim ersten Start `instance/users.db` an.
+
+### 2. Frontend
+
+```sh
+cd mediatracker/frontend
+npm ci
+npm run dev
 ```
 
-*(Hinweis: Falls sich der Projektcode in einem weiteren Unterordner `mediatracker` befindet, wechsle mit `cd mediatracker` eine Ebene tiefer.)*
+Öffne die Adresse aus dem Terminal (meist [localhost:5173](http://localhost:5173))
+und lege über „Create an account“ ein Konto an. Vite leitet Anfragen an
+`/api` an Flask auf Port 5000 weiter.
 
-### 1. Backend einrichten & starten (Flask)
+Beim nächsten Start reichen die letzten Befehle in den beiden Ordnern.
 
-Öffne ein **erstes Terminal** im Hauptverzeichnis des Projekts:
+## Wo steht was?
 
-1. **In den Backend-Ordner wechseln:**
+- `backend/app.py` enthält die Benutzertabelle und beide API-Routen.
+- `frontend/src/main.js` startet Vue und legt die Seitenadressen fest.
+- `App.vue` zeigt die Kopfzeile und die aktuelle Seite an.
+- `Account.vue` enthält das gemeinsame Formular für Anmeldung und Registrierung.
+- `Library.vue` zeigt die beiden Medienansichten und die Abmeldung.
+- `style.css` enthält das gesamte Layout.
 
-   ```
-   cd backend
-   
-   ```
-
-2. **Virtuelle Umgebung (`venv`) erstellen:**
-
-   * **Windows:**
-
-     ```
-     python -m venv venv
-     
-     ```
-
-   * **macOS / Linux:**
-
-     ```
-     python3 -m venv venv
-     
-     ```
-
-3. **Virtuelle Umgebung aktivieren:**
-
-   * **Windows (PowerShell):**
-
-     ```
-     .\venv\Scripts\Activate
-     
-     ```
-
-   * **Windows (CMD):**
-
-     ```
-     venv\Scripts\activate.bat
-     
-     ```
-
-   * **macOS / Linux:**
-
-     ```
-     source venv/bin/activate
-     
-     ```
-
-4. **flask installieren:**
-   
-   ```
-   pip install flask flask-sqlalchemy flask-cors werkzeug
-   
-   ```
-
-5. **Backend-Server starten:**
-
-   ```
-   python app.py
-   
-   ```
-   
-### 2. Frontend einrichten & starten (Vue 3)
-
-Öffne ein **zweites Terminal** im Hauptverzeichnis des Projekts (mediatracker/frontend/frontend):
-
-1. **Abhängigkeiten installieren:**
-
-   ```
-   cd mediatracker/frontend
-   npm install
-   
-   ```
-
-2. **Entwicklungsserver starten:**
-
-   ```
-   npm run dev
-   
-   ```
-
-   *Vite startet nun das Frontend und zeigt dir im Terminal die lokale Adresse an (standardmäßig `http://localhost:5173`).*
-
-## 3. Projektstruktur (Überblick)
-
-```
-mediatracker/
-├── backend/                # Python / Flask API & Datenbank-Logik
-│   ├── app.py              # Hauptanwendung & API-Routen
-│   └── instance/           # Enthält die generierte SQLite-Datenbank
-├── frontend/               # html, css, vue
-│   ├── src/                # Vue 3 Frontend Quellcode
-│   |   ├── public/         # icon als ico
-│   |   ├── assets/         # stylesheets und icon-bild
-│   |   ├── components/     # Wiederverwendbare UI-Komponenten (z. B. Header)
-│   |   ├── router/         # Vue Router Konfiguration & Navigation Guards
-│   |   ├── sites/          # Einzelne Ansichten / Unterseiten (Login, Watchlist, All, etc.)
-│   |   ├── App.vue         # Haupt-Layout & globale Navigation
-│   |   └── main.ts         # Einstiegspunkt der Vue-App
-├── .gitignore              # Schließt venv, node_modules & Datenbanken aus
-└── README.md               # Projektdokumentation & Startanleitung
-
-```
+Flask prüft das Passwort beim Anmelden. Danach merkt sich der Browser den
+Benutzernamen. Für private Medienlisten müsste Flask bei jeder Anfrage
+prüfen, wer angemeldet ist.

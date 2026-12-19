@@ -1,0 +1,17 @@
+.idea/
+.vscode/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.db
+*.sqlite
+.env
+mediatracker/backend/instance/
+node_modules/
+dist/
+dist-ssr/
+*.local
+*.log
+.DS_Store
+Thumbs.db
