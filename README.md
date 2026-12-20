@@ -6,12 +6,12 @@ und Titel mit 1 bis 10 Punkten bewerten.
 
 ## Installation und Start
 
-Du brauchst Python und Node.js mit npm (z. B. Node 24). Öffne zwei Terminals
+Du brauchst Python und Node.js mit npm (z.B. Node 24). Öffne zwei Terminals
 im Hauptordner des Projekts.
 
 **1. Backend starten**
 
-```powershell
+```sh
 cd mediatracker/backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -19,7 +19,6 @@ python -m venv .venv
 ```
 
 Unter macOS und Linux verwendest du `python3` und `.venv/bin/python`.
-Beim Update von Version 1.0 den Installationsbefehl mit `pip` erneut ausführen.
 
 **2. Frontend starten**
 
@@ -34,9 +33,9 @@ und lege ein Konto an. Für weitere Starts reicht der letzte Befehl im jeweilige
 
 ## Aufbau
 
-- **Frontend** · Vue 3 und Vue Router steuern die Seiten in `mediatracker/frontend/src`.
-- **Backend** · Flask verarbeitet die API-Anfragen in `mediatracker/backend/app.py`. Vite leitet `/api` an Port 5000 weiter.
-- **Datenbank** · Flask legt die SQLite-Datei `mediatracker/backend/instance/users.db` beim ersten Start an.
+- **Frontend:** Vue 3 und Vue Router steuern die Seiten in `mediatracker/frontend/src`.
+- **Backend:** Flask verarbeitet die API-Anfragen in `mediatracker/backend/app.py`. Vite leitet `/api` an Port 5000 weiter.
+- **Datenbank:** Flask legt die SQLite-Datei `mediatracker/backend/instance/users.db` beim ersten Start an.
 
 ## Unterseiten
 
