@@ -1,40 +1,37 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { api, username } from './api.js'
 
 const props = defineProps({ register: Boolean })
 const router = useRouter()
-const username = ref('')
+const name = ref('')
 const email = ref('')
 const password = ref('')
 const error = ref('')
 const busy = ref(false)
 
+// login or registration
 async function submit() {
   error.value = ''
   busy.value = true
-  const url = props.register ? '/api/register' : '/api/login'
-  const fields = { username: username.value, password: password.value }
-  if (props.register) fields.email = email.value
+  const fields = {
+    username: name.value,
+    password: password.value
+  }
 
   try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(fields)
-    })
-    const data = await response.json()
-
-    if (!response.ok) {
-      error.value = data.message
-    } else if (props.register) {
+    if (props.register) {
+      fields.email = email.value
+      await api('/register', 'POST', fields)
       router.replace('/login?registered=1')
     } else {
-      localStorage.setItem('username', data.username)
-      router.replace('/currentlywatching')
+      const data = await api('/login', 'POST', fields)
+      username.value = data.username
+      router.replace('/all')
     }
-  } catch {
-    error.value = 'Could not reach the server. Please try again.'
+  } catch (err) {
+    error.value = err.message
   } finally {
     busy.value = false
   }
@@ -48,7 +45,7 @@ async function submit() {
     <form @submit.prevent="submit">
       <label>
         {{ register ? 'Username' : 'Username or email' }}
-        <input v-model.trim="username" name="username" autocomplete="username" required>
+        <input v-model.trim="name" name="username" autocomplete="username" required>
       </label>
       <label v-if="register">
         Email

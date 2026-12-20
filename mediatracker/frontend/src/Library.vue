@@ -1,25 +1,70 @@
 <script setup>
-import { useRouter } from 'vue-router'
+import { ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
+import { api, statuses } from './api.js'
 
-const router = useRouter()
-const username = localStorage.getItem('username')
+const route = useRoute()
+const status = statuses[route.path]
+const entries = ref([])
+const loading = ref(true)
+const error = ref('')
 
-function logout() {
-  localStorage.removeItem('username')
-  localStorage.removeItem('isAuthenticated')
-  router.replace('/login')
+// library filter for the current tab
+async function loadEntries() {
+  try {
+    const allEntries = await api('/entries')
+    if (!status) {
+      entries.value = allEntries
+      return
+    }
+
+    for (const entry of allEntries) {
+      if (entry.status === status) {
+        entries.value.push(entry)
+      }
+    }
+  } catch (err) {
+    error.value = err.message
+  } finally {
+    loading.value = false
+  }
 }
+
+onMounted(loadEntries)
 </script>
 
 <template>
-  <div class="user">
-    <span>Hi, {{ username }}</span>
-    <button @click="logout">Log out</button>
+  <div class="row">
+    <h2>{{ status || 'All' }}</h2>
+    <RouterLink class="button" to="/entries/new">Add media</RouterLink>
   </div>
-  <nav>
-    <RouterLink to="/currentlywatching">Currently watching</RouterLink>
-    <RouterLink to="/all">All</RouterLink>
-  </nav>
-  <p v-if="$route.path === '/all'">Your library is empty.</p>
-  <p v-else>You aren't watching any movies or series yet.</p>
+  <p v-if="error" role="alert">{{ error }}</p>
+  <p v-else-if="loading">Loading…</p>
+  <p v-else-if="!entries.length">
+    {{ status ? 'No entries with this status.' : 'Your library is empty. Add a movie or series to get started.' }}
+  </p>
+  <div v-else class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Type</th>
+          <th>Status</th>
+          <th>Progress</th>
+          <th>Score</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="entry in entries" :key="entry.id">
+          <td><RouterLink :to="'/entries/' + entry.id">{{ entry.title }}</RouterLink></td>
+          <td>{{ entry.type }}</td>
+          <td>{{ entry.status }}</td>
+          <td>{{ entry.watched }} / {{ entry.total }}</td>
+          <td>{{ entry.score ?? '—' }}</td>
+          <td><RouterLink :to="'/entries/' + entry.id + '/edit'">Edit</RouterLink></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </template>

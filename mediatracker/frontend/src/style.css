@@ -17,83 +17,160 @@ h1 {
   font-size: 28px;
 }
 
+h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 main {
-  max-width: 800px;
-  margin: 40px auto;
+  max-width: 960px;
+  margin: 32px auto;
   padding: 0 20px;
 }
 
-.account {
+.account, .entry {
   max-width: 380px;
   margin: 0 auto;
 }
 
-h2 {
-  margin: 0 0 20px;
+.entry {
+  max-width: 520px;
 }
 
 form {
   display: grid;
   gap: 18px;
+  margin-top: 20px;
 }
 
-input, button {
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 18px;
+}
+
+input, select, button, .button {
   font: inherit;
   padding: 9px 14px;
   border-radius: 4px;
 }
 
-input {
+input, select {
   display: block;
   width: 100%;
   box-sizing: border-box;
   margin-top: 5px;
   border: 1px solid #939ba6;
+  background: white;
+  color: inherit;
 }
 
-button {
+input:read-only {
+  background: #eee;
+}
+
+button, .button {
   background: #245fa7;
   color: white;
   border: 0;
   cursor: pointer;
+  text-decoration: none;
 }
 
-button:hover {
+button:hover, .button:hover {
   background: #194a85;
 }
 
-a {
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.link {
+  padding: 0;
+  background: transparent;
+  text-decoration: underline;
+}
+
+.link:hover {
+  background: transparent;
+}
+
+a, .link {
   color: #19569d;
 }
 
-[role="alert"] {
-  margin: 0;
+[role="alert"], .delete {
   color: #ad1919;
 }
 
-.user, nav {
+.row, nav, .actions {
   display: flex;
   align-items: center;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 12px 22px;
 }
 
-.user {
+.row {
   justify-content: space-between;
   overflow-wrap: anywhere;
 }
 
-.user button {
+nav {
+  margin: 20px 0 26px;
+  border-bottom: 1px solid #bcc6d2;
+}
+
+nav a {
+  padding-bottom: 8px;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+nav a:hover, nav .router-link-active {
+  border-color: #245fa7;
+}
+
+nav .router-link-active {
+  color: black;
+  font-weight: bold;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 18px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+
+th, td {
+  padding: 12px;
+  border-bottom: 1px solid #d5dce3;
   white-space: nowrap;
 }
 
-nav {
-  margin-top: 24px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #ccc;
+th {
+  background: #edf3fa;
 }
 
-.router-link-active {
-  color: black;
+td:first-child {
+  min-width: 150px;
+  width: 35%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+dt {
   font-weight: bold;
-  text-decoration: none;
 }
