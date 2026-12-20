@@ -8,6 +8,7 @@ const status = statuses[route.path]
 const entries = ref([])
 const loading = ref(true)
 const error = ref('')
+const showBurger = ref(false)
 
 // library filter for the current tab
 async function loadEntries() {
@@ -66,5 +67,12 @@ onMounted(loadEntries)
         </tr>
       </tbody>
     </table>
+  </div>
+  <div class="easter-egg">
+    <button v-if="!showBurger" aria-label="Surprise" @click="showBurger = true">?</button>
+    <div v-else>
+      borgor
+      <img src="./easter egg/borgor.gif" width="160" alt="">
+    </div>
   </div>
 </template>

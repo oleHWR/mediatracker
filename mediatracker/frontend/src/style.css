@@ -174,3 +174,28 @@ dl {
 dt {
   font-weight: bold;
 }
+
+.easter-egg {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  text-align: center;
+}
+
+.easter-egg button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  background: #666;
+  opacity: 0.3;
+}
+
+.easter-egg button:hover, .easter-egg button:focus-visible {
+  opacity: 0.8;
+}
+
+.easter-egg img {
+  display: block;
+  margin-top: 4px;
+}
