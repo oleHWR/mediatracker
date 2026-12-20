@@ -50,7 +50,8 @@ async function removeEntry() {
       <dt>Score</dt><dd>{{ entry.score ? entry.score + ' / 10' : 'Unrated' }}</dd>
     </dl>
     <div class="actions">
-      <RouterLink class="button" :to="'/entries/' + id + '/edit'">Edit</RouterLink>
+      <RouterLink class="button" to="/all">Done</RouterLink>
+      <RouterLink :to="'/entries/' + id + '/edit'">Edit</RouterLink>
       <button class="link delete" :disabled="deleting" @click="removeEntry">Delete</button>
     </div>
   </section>
