@@ -49,7 +49,8 @@ async function submit() {
       </label>
       <label v-if="register">
         Email
-        <input v-model.trim="email" type="email" name="email" autocomplete="email" required>
+        <input v-model.trim="email" type="email" name="email" autocomplete="email"
+               maxlength="120" required>
       </label>
       <label>
         Password

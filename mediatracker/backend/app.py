@@ -1,8 +1,11 @@
 import os
 import secrets
 
-from flask import Flask, abort, request, session
+from email_validator import EmailNotValidError, validate_email
+from flask import Flask, abort, g, request, session, url_for
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.exc import IntegrityError
+from werkzeug.exceptions import BadRequest, HTTPException
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
@@ -48,19 +51,47 @@ with app.app_context():
     db.create_all()
 
 
-@app.errorhandler(400)
-@app.errorhandler(401)
-@app.errorhandler(404)
+@app.errorhandler(HTTPException)
 def api_error(error):
-    """json error response"""
-    return {"success": False, "message": error.description}, error.code
+    """json errors with the original http headers"""
+    response = error.get_response()
+    data = {
+        "success": False,
+        "error": error.name.lower().replace(" ", "_"),
+        "message": error.description
+    }
+    if "error_field" in g:
+        data["field"] = g.error_field
+    if error.code == 401:
+        response.headers["WWW-Authenticate"] = 'Session realm="MediaTracker"'
+    if error.code == 500:
+        db.session.rollback()
+        data["message"] = "An unexpected server error occurred."
+
+    response.set_data(app.json.dumps(data))
+    response.content_type = "application/json"
+    return response
+
+
+def field_error(field, message, status=422):
+    """field name for this request only"""
+    g.error_field = field
+    abort(status, message)
 
 
 def read_form():
     """form data from the request"""
-    data = request.get_json(silent=True)
+    if not request.get_data():
+        abort(400, "Missing request body.")
+    if not request.is_json:
+        abort(415, "Content-Type must be application/json.")
+
+    try:
+        data = request.get_json()
+    except BadRequest:
+        abort(400, "Invalid JSON syntax.")
     if not isinstance(data, dict):
-        abort(400, "Expected a JSON object.")
+        abort(422, "Expected a JSON object.")
     return data
 
 
@@ -71,25 +102,33 @@ def register():
     for field in ("username", "email", "password"):
         value = data.get(field)
         if not isinstance(value, str) or not value.strip():
-            abort(400, "Please fill in all fields.")
+            field_error(field, "Please fill in all fields.")
 
     username = data["username"].strip()
     email = data["email"].strip()
     if len(username) > 80 or "@" in username:
-        abort(400, "Choose a username up to 80 characters without @.")
-    if len(email) > 120 or " " in email or email.count("@") != 1:
-        abort(400, "Enter a valid email address.")
-    if email.startswith("@") or email.endswith("@"):
-        abort(400, "Enter a valid email address.")
+        field_error("username", "Choose a username up to 80 characters without @.")
+    if len(email) > 120:
+        field_error("email", "Email must be 120 characters or less.")
+    try:
+        validate_email(email, check_deliverability=False)
+    except EmailNotValidError:
+        field_error("email", "Enter a valid email address.")
+
     if User.query.filter_by(username=username).first():
-        abort(400, "Username already taken.")
+        field_error("username", "Username already taken.", 409)
     if User.query.filter_by(email=email).first():
-        abort(400, "Email already registered.")
+        field_error("email", "Email already registered.", 409)
 
     password_hash = generate_password_hash(data["password"])
     user = User(username=username, email=email, password_hash=password_hash)
     db.session.add(user)
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError:
+        # simultaneous registrations
+        db.session.rollback()
+        abort(409, "Username or email already taken.")
     return {"success": True, "message": "Account created."}, 201
 
 
@@ -99,8 +138,10 @@ def login():
     data = read_form()
     name = data.get("email") or data.get("username")
     password = data.get("password")
-    if not isinstance(name, str) or not isinstance(password, str):
-        abort(401, "Enter your username or email and password.")
+    if not isinstance(name, str) or not name.strip():
+        field_error("username", "Enter your username or email.")
+    if not isinstance(password, str) or not password.strip():
+        field_error("password", "Enter your password.")
 
     user = User.query.filter_by(email=name.strip()).first()
     if not user:
@@ -143,10 +184,10 @@ def update_fields(entry):
     data = read_form()
     allowed_fields = ("title", "type", "status", "watched", "total", "score")
     if not data:
-        abort(400, "Invalid entry fields.")
+        abort(422, "Provide at least one entry field.")
     for field in data:
         if field not in allowed_fields:
-            abort(400, "Invalid entry fields.")
+            field_error(field, "Unknown entry field.")
 
     # keep unchanged values on partial updates
     title = data.get("title", entry.title)
@@ -157,17 +198,19 @@ def update_fields(entry):
     score = data.get("score", entry.score)
 
     if not isinstance(title, str) or not 1 <= len(title.strip()) <= 200:
-        abort(400, "Enter a title of 1 to 200 characters.")
-    if media_type not in ("Movie", "Series") or status not in STATUSES:
-        abort(400, "Choose a valid type and status.")
-    if type(total) is not int or not 1 <= total <= 2147483647:
-        abort(400, "Enter a positive whole number of episodes.")
+        field_error("title", "Enter a title of 1 to 200 characters.")
+    if media_type not in ("Movie", "Series"):
+        field_error("type", "Choose Movie or Series.")
+    if status not in STATUSES:
+        field_error("status", "Choose a valid status.")
+    if type(total) is not int or not 1 <= total <= 9999:
+        field_error("total", "Enter a whole number from 1 to 9999.")
     if media_type == "Movie" and total != 1:
-        abort(400, "A movie counts as one episode.")
+        field_error("total", "A movie counts as one episode.")
     if type(watched) is not int or not 0 <= watched <= total:
-        abort(400, "Progress must be a whole number between zero and the total.")
+        field_error("watched", "Progress must be a whole number between zero and the total.")
     if score is not None and (type(score) is not int or not 1 <= score <= 10):
-        abort(400, "Leave the score blank or enter a whole number from 1 to 10.")
+        field_error("score", "Leave the score blank or enter a whole number from 1 to 10.")
 
     entry.title = title.strip()
     entry.type = media_type
@@ -195,7 +238,8 @@ def add_entry():
     update_fields(entry)
     db.session.add(entry)
     db.session.commit()
-    return entry.to_dict(), 201
+    location = url_for("entry_details", entry_id=entry.id)
+    return entry.to_dict(), 201, {"Location": location}
 
 
 @app.route("/api/entries/<int:entry_id>", methods=["GET", "PATCH", "DELETE"])

@@ -99,11 +99,12 @@ async function save() {
       <div class="pair">
         <label>
           Watched episodes
-          <input v-model.number="entry.watched" type="number" min="0" :max="entry.total" required>
+          <input v-model.number="entry.watched" type="number" min="0"
+                 :max="Math.min(entry.total || 9999, 9999)" required>
         </label>
         <label>
           Total episodes
-          <input v-model.number="entry.total" type="number" min="1" max="2147483647"
+          <input v-model.number="entry.total" type="number" min="1" max="9999"
                  :readonly="entry.type === 'Movie'" required>
         </label>
       </div>

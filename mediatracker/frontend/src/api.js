@@ -18,7 +18,13 @@ export async function api(path, method = 'GET', fields) {
     options.body = JSON.stringify(fields)
   }
 
-  const response = await fetch('/api' + path, options)
+  let response
+  try {
+    response = await fetch('/api' + path, options)
+  } catch {
+    throw new Error('Could not reach the server. Please try again.')
+  }
+
   if (response.status === 204) {
     return
   }
@@ -28,12 +34,12 @@ export async function api(path, method = 'GET', fields) {
 
   const contentType = response.headers.get('Content-Type')
   if (!contentType || !contentType.includes('application/json')) {
-    throw new Error('Could not reach the server. Please try again.')
+    throw new Error('HTTP ' + response.status + ': Expected a JSON response.')
   }
 
   const data = await response.json()
   if (!response.ok) {
-    throw new Error(data.message)
+    throw new Error('HTTP ' + response.status + ': ' + data.message)
   }
   return data
 }
