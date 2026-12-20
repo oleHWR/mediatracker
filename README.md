@@ -1,6 +1,6 @@
 # MediaTracker
 
-Mit MediaTracker verwaltest du deine Filme und Serien. Du kannst Einträge anlegen,
+Mit MediaTracker verwaltest du deine Filme, Serien und Anime. Du kannst Einträge anlegen,
 bearbeiten und löschen, den Status und die Anzahl gesehener Folgen festhalten
 und Titel mit 1 bis 10 Punkten bewerten.
 

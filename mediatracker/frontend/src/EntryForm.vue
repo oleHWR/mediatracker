@@ -87,6 +87,7 @@ async function save() {
           <select v-model="entry.type" @change="changeType">
             <option>Series</option>
             <option>Movie</option>
+            <option>Anime</option>
           </select>
         </label>
         <label>

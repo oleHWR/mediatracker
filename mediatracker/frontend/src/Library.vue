@@ -42,7 +42,7 @@ onMounted(loadEntries)
   <p v-if="error" role="alert">{{ error }}</p>
   <p v-else-if="loading">Loading…</p>
   <p v-else-if="!entries.length">
-    {{ status ? 'No entries with this status.' : 'Your library is empty. Add a movie or series to get started.' }}
+    {{ status ? 'No entries with this status.' : 'Your library is empty. Add a movie, series, or anime to get started.' }}
   </p>
   <div v-else class="table-wrap">
     <table>

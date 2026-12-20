@@ -199,8 +199,8 @@ def update_fields(entry):
 
     if not isinstance(title, str) or not 1 <= len(title.strip()) <= 200:
         field_error("title", "Enter a title of 1 to 200 characters.")
-    if media_type not in ("Movie", "Series"):
-        field_error("type", "Choose Movie or Series.")
+    if media_type not in ("Movie", "Series", "Anime"):
+        field_error("type", "Choose Movie, Series, or Anime.")
     if status not in STATUSES:
         field_error("status", "Choose a valid status.")
     if type(total) is not int or not 1 <= total <= 9999:
