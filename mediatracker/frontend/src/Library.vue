@@ -72,7 +72,7 @@ onMounted(loadEntries)
     <button v-if="!showBurger" aria-label="Surprise" @click="showBurger = true">?</button>
     <div v-else>
       borgor
-      <img src="./easter egg/borgor.gif" width="160" alt="">
+      <img src="./easter_egg/borgor.gif" width="160" alt="">
     </div>
   </div>
 </template>
